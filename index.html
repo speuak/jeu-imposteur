@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>L'Imposteur — à distance</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#14101f;--bg2:#1d1730;--card:#251d3f;--card2:#2d2450;--line:#3d3166;--txt:#f5f1ff;--mut:#b9aede;--vio:#8b5cf6;--teal:#2dd4bf;--coral:#fb7185;--gold:#fbbf24;--green:#34d399;--radius:20px}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);min-height:100vh;
+background:radial-gradient(900px 500px at 85% -10%,#3b2a6e 0%,transparent 60%),radial-gradient(700px 500px at -10% 30%,#123f3a 0%,transparent 55%),var(--bg)}
+#app{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.screen{animation:pop .35s ease both}
+h1{font-size:2.5rem;margin:8px 0 6px}h2{font-size:1.5rem;margin:0 0 8px}p{line-height:1.5;color:var(--mut)}
+.hero{text-align:center;padding:14px 0 4px}.mask{font-size:64px;display:inline-block;animation:wiggle 3s ease-in-out infinite}
+.grad{background:linear-gradient(92deg,var(--vio),var(--coral) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}
+button{font:inherit;cursor:pointer;border-radius:16px;min-height:52px;padding:12px 18px;font-weight:700;color:var(--txt);background:var(--card2);border:1px solid var(--line)}
+button:active{transform:scale(.97)}button:disabled{opacity:.38}
+.primary{background:linear-gradient(92deg,var(--vio),#d946ef);border:none;color:#fff;font-size:1.12rem;width:100%}
+.primary.teal{background:linear-gradient(92deg,#0d9488,var(--teal))}.primary.coral{background:linear-gradient(92deg,#e11d48,var(--coral))}
+.primary.wa{background:linear-gradient(92deg,#128c4a,#25d366)}
+.ghost{background:transparent}.small{min-height:40px;padding:8px 14px;font-size:.92rem;border-radius:12px}
+.mode{display:flex;gap:16px;align-items:center;text-align:left;width:100%;padding:18px;margin:12px 0;border-radius:var(--radius)}
+.mode .ico{font-size:40px;width:68px;height:68px;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.07);flex:0 0 auto}
+.mode b{font-size:1.25rem;display:block}.mode span{color:var(--mut);display:block;line-height:1.4}
+.mode.sel{border-color:var(--gold);background:#3d2f10}
+input{width:100%;font:inherit;font-size:1.2rem;font-weight:700;text-align:center;color:var(--txt);background:var(--bg2);border:2px solid var(--line);border-radius:16px;min-height:60px;padding:12px;outline:none;margin:8px 0}
+input:focus{border-color:var(--vio)}
+.code{font-size:2.6rem;font-weight:800;letter-spacing:.25em;text-align:center;color:var(--gold)}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);vertical-align:middle}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-weight:700;margin:4px}
+.chip.off{opacity:.4}.chip.now{border-color:var(--gold);color:var(--gold)}
+.secret{text-align:center;padding:20px 10px}.secret .word{font-size:2.4rem;font-weight:800;margin:14px 0}
+.secret .cat{color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.imp{display:inline-block;background:linear-gradient(92deg,#e11d48,var(--coral));color:#fff;font-weight:800;padding:8px 18px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.choice{display:flex;align-items:center;gap:10px;text-align:left;min-height:60px}
+.choice.sel{border-color:var(--gold);background:#3d2f10;color:var(--gold)}
+canvas.draw{width:100%;aspect-ratio:1/1;background:#fdfbf5;border-radius:18px;border:3px solid var(--line);touch-action:none;display:block}
+table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-top:1px solid var(--line)}tr:first-child td{border-top:none}
+td.num{text-align:right}.delta{color:var(--green);font-weight:800}
+.banner{text-align:center;padding:22px 14px;border-radius:var(--radius);margin:14px 0;border:1px solid var(--line)}
+.banner.win{background:linear-gradient(160deg,#0b3d2e,#123f3a)}.banner.lose{background:linear-gradient(160deg,#4a1020,#3a1530)}
+.banner .big{font-size:1.9rem;font-weight:800;margin:8px 0}
+.center{text-align:center}.muted{color:var(--mut)}.err{color:var(--coral);font-weight:700;text-align:center;min-height:1.4em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.ans{display:flex;justify-content:space-between;gap:14px;padding:12px 4px;border-top:1px solid var(--line)}
+.ans:first-child{border-top:none}.ans .a{font-weight:800;text-align:right}
+.clue{display:flex;justify-content:space-between;padding:10px 4px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+"use strict";
+var app=document.getElementById("app");
+var socket=io();
+var S=null, myMode="mot", twoImp=false, errorMsg="";
+var MODES={mot:{t:"Mot secret",ico:"🤫",cls:"primary",d:"Tous connaissent le mot… sauf l'imposteur. Un indice chacun, puis vote !"},
+dessin:{t:"Dessin",ico:"🎨",cls:"primary teal",d:"Un dessin collectif en direct, un trait chacun. L'imposteur ne sait pas quoi dessiner !"},
+menteur:{t:"Qui a menti ?",ico:"🕵️",cls:"primary coral",d:"Tous répondent à la même question… sauf le menteur, qui en a une autre."}};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function dot(p){return '<span class="dot" style="background:'+p.color+'"></span>';}
+function me(){return S.players.find(function(p){return p.id===S.me;});}
+function isHost(){return S && S.me===S.hostId;}
+function pname(id){var p=S.players.find(function(x){return x.id===id;});return p?p.name:"?";}
+function render(h){app.innerHTML='<div class="screen">'+h+'</div>';}
+function err(){return '<p class="err">'+esc(errorMsg)+'</p>';}
+
+function home(){
+  var code=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
+  render('<div class="hero"><span class="mask">🎭</span><h1>L’<span class="grad">Imposteur</span></h1>'+
+  '<p>Chacun sur son téléphone, où qu’il soit. Parmi vous se cache un imposteur…</p></div>'+
+  '<div class="card"><h2>Ton prénom</h2><input id="name" maxlength="20" placeholder="Ex. Xavier" value="'+esc(localStorage.getItem("impName")||"")+'">'+
+  '<button class="primary" onclick="createGame()">Créer une partie</button></div>'+
+  '<div class="card"><h2>Rejoindre une partie</h2><input id="code" maxlength="5" placeholder="CODE" value="'+esc(code)+'" style="text-transform:uppercase;letter-spacing:.3em">'+
+  '<button class="primary teal" onclick="joinGame()">Rejoindre</button></div>'+err()+
+  '<p class="center muted">3 à 12 joueurs · Mot secret, dessin en direct, qui a menti</p>');
+}
+function getName(){var n=document.getElementById("name").value.trim();localStorage.setItem("impName",n);return n;}
+function createGame(){errorMsg="";socket.emit("create",{name:getName()},function(r){
+  if(r.error){errorMsg=r.error;home();return;}
+  localStorage.setItem("impSession",JSON.stringify({code:r.code,playerId:r.playerId}));});}
+function joinGame(){errorMsg="";var code=document.getElementById("code").value.trim().toUpperCase();
+  var saved=JSON.parse(localStorage.getItem("impSession")||"null");
+  socket.emit("join",{code:code,name:getName(),playerId:(saved&&saved.code===code)?saved.playerId:null},function(r){
+    if(r.error){errorMsg=r.error;home();return;}
+    localStorage.setItem("impSession",JSON.stringify({code:r.code,playerId:r.playerId}));});}
+
+function lobby(){
+  var link=location.origin+"/?code="+S.code;
+  var wa="https://wa.me/?text="+encodeURIComponent("🎭 Rejoins ma partie de L'Imposteur ! Code : "+S.code+" — "+link);
+  var h='<div class="hero"><span class="mask">🎭</span><h1>Partie <span class="grad">'+S.code+'</span></h1>'+
+  '<p>Partage ce code ou le lien, chacun rejoint depuis son téléphone.</p></div>'+
+  '<div class="card center"><div class="code">'+S.code+'</div>'+
+  '<button class="primary wa" onclick="window.open(\''+wa+'\',\'_blank\')">Partager sur WhatsApp</button>'+
+  '<button class="ghost small" style="margin-top:10px" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+link+'\');this.textContent=\'Lien copié ✓\'">Copier le lien</button></div>'+
+  '<div class="card"><h2>Joueurs ('+S.players.length+'/12)</h2><div>'+
+  S.players.map(function(p){return '<span class="chip'+(p.connected?"":" off")+'">'+dot(p)+" "+esc(p.name)+(p.id===S.hostId?" 👑":"")+(p.id===S.me?" (toi)":"")+'</span>';}).join("")+
+  '</div>'+scoreTable(null)+'</div>';
+  if(isHost()){
+    h+='<div class="card"><h2>Mode de jeu</h2>'+Object.keys(MODES).map(function(m){
+      return '<button class="mode'+(myMode===m?" sel":"")+'" onclick="myMode=\''+m+'\';lobby()"><span class="ico">'+MODES[m].ico+'</span><span><b>'+MODES[m].t+'</b><span>'+MODES[m].d+'</span></span></button>';}).join("")+
+    '<div class="row"><span><b>2 imposteurs</b><br><span class="muted">À partir de 8 joueurs</span></span>'+
+    '<button class="small" onclick="twoImp=!twoImp;lobby()">'+(twoImp?"Oui ✓":"Non")+'</button></div>'+
+    '<button class="primary" '+(S.players.length<3?"disabled":"")+' onclick="startGame()">Lancer la manche '+(S.round+1)+'</button>'+
+    (S.players.length<3?'<p class="center muted">Il faut au moins 3 joueurs.</p>':"")+'</div>';
+  } else h+='<p class="center muted">En attente de l’hôte…</p>';
+  render(h+err());
+}
+function startGame(){socket.emit("start",{mode:myMode,twoImp:twoImp},function(r){if(r&&r.error){errorMsg=r.error;lobby();}});}
+function scoreTable(deltas){
+  var order=S.players.slice().sort(function(a,b){return b.score-a.score;});
+  if(!order.some(function(p){return p.score>0;})&&!deltas)return "";
+  return '<h2 style="margin-top:16px">🏆 Scores</h2><table>'+order.map(function(p,i){
+    return '<tr><td>'+(i===0&&p.score>0?"👑 ":"")+dot(p)+' <b>'+esc(p.name)+'</b></td>'+
+    (deltas?'<td class="num delta">'+(deltas[p.id]>0?"+"+deltas[p.id]:"—")+'</td>':"")+
+    '<td class="num"><b>'+p.score+' pt'+(p.score>1?"s":"")+'</b></td></tr>';}).join("")+'</table>';
+}
+function secretCard(){
+  if(S.mode==="menteur")return '<div class="card secret"><div class="cat">Ta question</div><div class="word" style="font-size:1.7rem">'+esc(S.question)+'</div><p>Réponds honnêtement… ou presque.</p></div>';
+  if(S.isImpostor)return '<div class="card secret"><span class="imp">🎭 Tu es l’imposteur !</span><p>Catégorie :</p><div class="word">'+esc(S.category)+'</div><p>Fais semblant de connaître le mot. Ne te trahis pas !</p></div>';
+  return '<div class="card secret"><div class="cat">'+esc(S.category)+'</div><div class="word">'+esc(S.word)+'</div><p>Donne des indices sans dire le mot !</p></div>';
+}
+function hostBar(label){
+  return isHost()?'<button class="ghost small" style="margin-top:14px" onclick="socket.emit(\'forceNext\',function(){})">'+label+'</button>':"";
+}
+function clueScreen(){
+  var myTurn=S.turnId===S.me;
+  var h='<h2>🤫 Mot secret — les indices</h2>'+secretCard()+'<div class="card"><h2>Indices donnés</h2>'+
+    (S.clues.length?S.clues.map(function(c){return '<div class="clue"><span>'+esc(c.name)+'</span><b>'+esc(c.text)+'</b></div>';}).join(""):'<p class="muted">Aucun pour le moment.</p>')+'</div>';
+  if(myTurn)h+='<div class="card"><h2>À toi ! Un mot-indice :</h2><input id="clue" maxlength="40" placeholder="Ton indice…">'+
+    '<button class="primary" onclick="sendClue()">Envoyer mon indice</button></div>';
+  else h+='<p class="center">Au tour de <b>'+esc(pname(S.turnId))+'</b>… ('+(S.turnIndex+1)+'/'+S.turnTotal+')</p>';
+  render(h+err()+hostBar("⏭ Passer ce tour (hôte)"));
+}
+function sendClue(){var t=document.getElementById("clue").value;socket.emit("clue",{text:t},function(r){if(r&&r.error){errorMsg=r.error;clueScreen();}});}
+function answerScreen(){
+  var done=S.answeredCount, total=S.playerCount;
+  var h='<h2>🕵️ Qui a menti ?</h2>'+secretCard();
+  if(!window._answered||window._answeredRound!==S.round)
+    h+='<div class="card"><input id="ans" maxlength="80" placeholder="Ta réponse…"><button class="primary coral" onclick="sendAnswer()">Envoyer en secret</button></div>';
+  else h+='<p class="center">Réponse envoyée ✓<br>En attente des autres… '+done+'/'+total+'</p>';
+  render(h+err()+hostBar("⏭ Clore les réponses (hôte)"));
+}
+function sendAnswer(){var t=document.getElementById("ans").value;socket.emit("answer",{text:t},function(r){
+  if(r&&r.error){errorMsg=r.error;answerScreen();}else{window._answered=true;window._answeredRound=S.round;answerScreen();}});}
+var canvas,ctx,drawing=false,last=null,drawnThisTurn=false;
+function drawScreen(){
+  var myTurn=S.turnId===S.me;
+  var h='<h2>🎨 Dessin collectif</h2>'+secretCard()+
+  '<p class="center">'+(myTurn?'<b>À toi de dessiner UN trait !</b>':'Au tour de <b>'+esc(pname(S.turnId))+'</b>…')+
+  ' ('+(S.turnIndex+1)+'/'+S.turnTotal+')</p>'+
+  '<canvas class="draw" id="cv" width="600" height="600"></canvas>';
+  if(myTurn)h+='<button class="primary teal" style="margin-top:14px" onclick="endStroke()">Trait terminé ✓</button>';
+  render(h+err()+hostBar("⏭ Passer ce tour (hôte)"));
+  canvas=document.getElementById("cv");ctx=canvas.getContext("2d");
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=7;
+  (S.strokes||[]).forEach(function(sg){drawSeg(sg);});
+  drawnThisTurn=false;
+  if(myTurn){
+    var pos=function(e){var r=canvas.getBoundingClientRect();var t=e.touches?e.touches[0]:e;
+      return {x:(t.clientX-r.left)/r.width,y:(t.clientY-r.top)/r.height};};
+    canvas.addEventListener("pointerdown",function(e){if(drawnThisTurn)return;drawing=true;last=pos(e);canvas.setPointerCapture(e.pointerId);});
+    canvas.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);
+      var seg={x1:last.x,y1:last.y,x2:p.x,y2:p.y,color:me().color};drawSeg(seg);socket.emit("segment",seg);last=p;});
+    var stop=function(){if(drawing){drawing=false;drawnThisTurn=true;}};
+    canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
+  }
+}
+function drawSeg(sg){if(!ctx)return;ctx.strokeStyle=sg.color;ctx.beginPath();
+  ctx.moveTo(sg.x1*600,sg.y1*600);ctx.lineTo(sg.x2*600,sg.y2*600);ctx.stroke();}
+function endStroke(){socket.emit("endStroke",function(r){if(r&&r.error){errorMsg=r.error;drawScreen();}});}
+socket.on("segment",function(sg){if(S&&S.phase==="draw")drawSeg(sg);});
+function voteScreen(){
+  var h='<h2>🗳️ Vote secret</h2>'+secretCard();
+  if(S.mode==="menteur"&&S.answers)h+='<div class="card"><h2>Les réponses</h2>'+S.answers.map(function(a){
+    return '<div class="ans"><span>'+esc(a.name)+'</span><span class="a">'+esc(a.text)+'</span></div>';}).join("")+'</div>';
+  if(S.mode==="mot"&&S.clues.length)h+='<div class="card"><h2>Les indices</h2>'+S.clues.map(function(c){
+    return '<div class="clue"><span>'+esc(c.name)+'</span><b>'+esc(c.text)+'</b></div>';}).join("")+'</div>';
+  if(S.mode==="dessin")h+='<canvas class="draw" id="cv" width="600" height="600"></canvas>';
+  h+='<div class="card"><h2>Qui est '+(S.mode==="menteur"?"le menteur":"l’imposteur")+' ?</h2><div class="grid">'+
+    S.players.filter(function(p){return p.id!==S.me;}).map(function(p){
+      return '<button class="choice'+(S.myVote===p.id?" sel":"")+'" onclick="vote(\''+p.id+'\')">'+dot(p)+" "+esc(p.name)+'</button>';}).join("")+
+    '</div><p class="center muted">Votes : '+S.votedCount+'/'+S.playerCount+(S.myVote?" · ton vote est enregistré ✓ (tu peux le changer)":"")+'</p></div>';
+  render(h+err()+hostBar("⏭ Clore le vote (hôte)"));
+  if(S.mode==="dessin"){canvas=document.getElementById("cv");ctx=canvas.getContext("2d");
+    ctx.lineCap="round";ctx.lineWidth=7;(S.strokes||[]).forEach(drawSeg);}
+}
+function vote(id){socket.emit("vote",{targetId:id},function(r){if(r&&r.error){errorMsg=r.error;voteScreen();}});}
+function guessScreen(){
+  var h='<h2>🎭 Démasqué !</h2><div class="banner lose"><div class="big">'+S.caught.map(pname).join(", ")+'</div><p>était l’imposteur… mais il peut encore deviner le mot pour +2 points !</p></div>';
+  if(S.canGuess)h+='<div class="card"><h2>Quel était le mot ?</h2><input id="guess" maxlength="60" placeholder="Ta devinette…">'+
+    '<button class="primary coral" onclick="sendGuess()">Deviner</button></div>';
+  else h+='<p class="center muted">En attente de sa devinette…</p>';
+  render(h+err()+hostBar("⏭ Passer (hôte)"));
+}
+function sendGuess(){socket.emit("guess",{text:document.getElementById("guess").value},function(){});}
+function revealScreen(){
+  var r=S.result, caught=r.caught.length>0;
+  var h='<div class="banner '+(caught?"win":"lose")+'"><div style="font-size:56px">'+(caught?"🎉":"🎭")+'</div>'+
+  '<div class="big">'+(caught?"Imposteur démasqué !":"L’imposteur s’en sort !")+'</div>'+
+  '<p>'+(S.mode==="menteur"?"Le menteur était":"L’imposteur était")+' : <b>'+r.impostors.map(pname).join(", ")+'</b></p>';
+  if(S.mode==="menteur")h+='<p>Question de tous : « '+esc(r.pair[0])+' »<br>Question du menteur : « '+esc(r.pair[1])+' »</p>';
+  else h+='<p>Le mot était : <b>'+esc(r.word)+'</b> ('+esc(r.category)+')</p>';
+  Object.keys(r.guesses||{}).forEach(function(id){h+='<p>Devinette de '+esc(pname(id))+' : « '+esc(r.guesses[id])+' »</p>';});
+  h+='</div><div class="card"><h2>Votes</h2>'+S.players.map(function(p){
+      return '<div class="clue"><span>'+dot(p)+" "+esc(p.name)+(r.impostors.includes(p.id)?" 🎭":"")+'</span><b>'+(r.tally[p.id]||0)+' voix</b></div>';}).join("")+
+    scoreTable(r.deltas)+'</div>';
+  if(isHost())h+='<button class="primary" onclick="socket.emit(\'backToLobby\',function(){})">Nouvelle manche</button>';
+  else h+='<p class="center muted">L’hôte peut lancer une nouvelle manche.</p>';
+  render(h);
+}
+socket.on("state",function(st){S=st;errorMsg="";
+  if(st.phase==="lobby")lobby();
+  else if(st.phase==="clue")clueScreen();
+  else if(st.phase==="answer")answerScreen();
+  else if(st.phase==="draw")drawScreen();
+  else if(st.phase==="vote")voteScreen();
+  else if(st.phase==="guess")guessScreen();
+  else if(st.phase==="reveal")revealScreen();
+});
+socket.on("connect",function(){
+  var saved=JSON.parse(localStorage.getItem("impSession")||"null");
+  var code=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
+  if(saved&&(!code||code===saved.code)){
+    socket.emit("join",{code:saved.code,name:localStorage.getItem("impName")||"",playerId:saved.playerId},function(r){
+      if(r.error){localStorage.removeItem("impSession");home();}});
+  } else home();
+});
+home();
+</script>
+</body>
+</html>
